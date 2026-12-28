@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dil se — Movies & Web Series</title>
+<style>
+:root{--bg:#090b12;--panel:#151925;--muted:#a9afbd;--accent:#e11d48;--line:#272d3b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+header{padding:18px 5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:#090b12;z-index:2}
+.logo{font-size:25px;font-weight:800;letter-spacing:.3px}.logo span{color:#fb7185}
+nav a{color:#d6d9e1;text-decoration:none;margin-left:18px;font-size:14px}
+.hero{padding:54px 5% 40px;background:linear-gradient(100deg,#171321,#25101c 55%,#090b12)}
+.hero h1{font-size:clamp(32px,6vw,56px);margin:0 0 12px}.hero p{color:#d1cbd2;max-width:560px;line-height:1.6}
+.btn{border:0;border-radius:8px;padding:12px 17px;background:var(--accent);color:white;font-weight:700;cursor:pointer}
+main{padding:28px 5% 60px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h2{font-size:22px}.muted{color:var(--muted);font-size:14px}
+.search{background:var(--panel);border:1px solid var(--line);border-radius:8px;color:white;padding:11px 13px;min-width:210px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:16px;margin-top:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.poster{height:190px;background:linear-gradient(145deg,#4b1730,#17243d);display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;color:#fff;font-weight:800;font-size:19px}
+.card-body{padding:12px}.card-body strong{display:block;margin-bottom:5px}.tag{font-size:11px;color:#fda4af}
+.panel{margin-top:35px;background:var(--panel);border:1px solid var(--line);padding:20px;border-radius:12px;max-width:720px}
+label{display:block;margin:13px 0 6px;color:#dce0e8;font-size:14px}
+input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);background:#0d111b;color:white}
+small{color:var(--muted);line-height:1.5;display:block;margin-top:7px}
+footer{border-top:1px solid var(--line);padding:22px 5%;color:var(--muted);font-size:13px}
+@media(max-width:520px){nav a{margin-left:9px;font-size:12px}.hero{padding-top:38px}.poster{height:165px}}
+</style>
+</head>
+<body>
+<header><div class="logo">Dil <span>se</span> 🎬</div><nav><a href="#home">Home</a><a href="#movies">Movies</a><a href="#admin">Add content</a></nav></header>
+<section class="hero" id="home"><h1>Stories that touch the heart.</h1><p>Dil se par dekhiye movies aur web series. Apni pasand ki kahani khojiye aur naye titles explore kijiye.</p><a href="#movies"><button class="btn">Explore Movies</button></a></section>
+<main>
+<div class="section-head" id="movies"><div><h2>Movies & Web Series</h2><div class="muted">Aapke collection ke titles yahan dikhenge.</div></div><input class="search" id="search" placeholder="Search title..." oninput="render()"></div>
+<div class="grid" id="grid"></div>
+<section class="panel" id="admin"><h2>Admin — Add a title</h2><p class="muted">Yahan se demo collection mein title add karke dekh sakte hain.</p>
+<label>Movie / Series ka naam</label><input id="title" placeholder="Jaise: Meri Kahani">
+<label>Category</label><select id="category"><option>Movie</option><option>Web Series</option></select>
+<label>Poster image URL (optional)</label><input id="poster" placeholder="https://...">
+<label>YouTube trailer / authorized video link</label><input id="video" placeholder="https://www.youtube.com/watch?v=...">
+<button class="btn" style="margin-top:16px" onclick="addTitle()">Add to website demo</button>
+<small>Note: Is starter demo mein entries isi browser/device par save hoti hain. YouTube link sirf trailer ya aise video ke liye use karein jise share/embed karne ka adhikar ho. Real public upload, login aur video hosting ke liye backend + storage + hosting connect karna hoga.</small>
+</section>
+</main>
+<footer>© Dil se — Movies & Web Series. Sirf apne ya licensed content ko publish karein.</footer>
+<script>
+const starter=[{title:"Welcome to Dil se",category:"Movie",video:""}];
+function getItems(){try{return JSON.parse(localStorage.getItem("dilse_titles"))||starter}catch(e){return starter}}
+function render(){const q=document.getElementById("search").value.toLowerCase();const items=getItems().filter(x=>x.title.toLowerCase().includes(q));document.getElementById("grid").innerHTML=items.map(x=>`<article class="card"><div class="poster" ${x.poster?`style="background-image:url('${x.poster}');background-size:cover;background-position:center"`:""}>${x.poster?"":x.title}</div><div class="card-body"><strong>${escapeHtml(x.title)}</strong><span class="tag">${escapeHtml(x.category)}</span>${x.video?`<p><a style="color:#fda4af" href="${escapeAttr(x.video)}" target="_blank" rel="noopener">Open video / trailer ↗</a></p>`:""}</div></article>`).join("")||'<p class="muted">Koi title nahi mila.</p>'}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function escapeAttr(s){return escapeHtml(s)}
+function addTitle(){const title=document.getElementById("title").value.trim();if(!title){alert("Title likhiye.");return}const items=getItems();items.unshift({title,category:document.getElementById("category").value,poster:document.getElementById("poster").value.trim(),video:document.getElementById("video").value.trim()});localStorage.setItem("dilse_titles",JSON.stringify(items));document.getElementById("title").value="";document.getElementById("poster").value="";document.getElementById("video").value="";render();alert("Demo mein title add ho gaya.");}
+render();
+</script>
+</body>
+</html>
